@@ -1,0 +1,14 @@
+frontend
+Flutter
+
+api
+Go API
+
+ml
+Python推論
+
+infra
+DockerとかGCP設定
+
+docs
+構成図とか設計メモ
