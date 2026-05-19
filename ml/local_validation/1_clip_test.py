@@ -11,7 +11,7 @@ with open('labels.txt', 'r') as file:
 text = clip.tokenize(labels).to(device)
 
 # 入力画像読み込み
-image = preprocess(Image.open('test.png')).unsqueeze(0).to(device)
+image = preprocess(Image.open('signature_sample/mushi_1.jpg')).unsqueeze(0).to(device)
 
 # 推論
 with torch.no_grad():
