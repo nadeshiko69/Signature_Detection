@@ -1,0 +1,8 @@
+# ビルド
+docker build -t clip-app .
+
+# run
+CPUの場合
+docker run -it -v ${PWD}:/app clip-app /bin/bash
+GPUの場合
+docker run --gpus all -it -v ${PWD}:/app clip-app /bin/bash

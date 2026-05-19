@@ -1,1 +1,7 @@
 Python推論
+
+
+
+CLIPxFAISSで高速探索
+numpyのversionが2以上だとFAISSが読み込めない
+2以上が入っている場合、pip install "numpy<2"
