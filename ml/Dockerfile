@@ -34,8 +34,11 @@ RUN pip install --no-cache-dir \
 RUN pip install git+https://github.com/openai/CLIP.git
 
 # Golang
-RUN apt-get update && apt-get install -y golang-go
-RUN apt-get update && apt-get install -y libopencv-dev
-RUN go get -u -d gocv.io/x/gocv
+RUN apt-get update && apt-get install -y \
+    golang-go \
+    libopencv-core-dev \
+    libopencv-imgproc-dev \
+    libopencv-imgcodecs-dev
+# RUN go install gocv.io/x/gocv@latest
 
 CMD ["bash"]
