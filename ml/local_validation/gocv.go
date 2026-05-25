@@ -44,6 +44,8 @@ func binarizeImage(img *image.Gray) *image.Gray {
 	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 		for x := bounds.Min.X; x < bounds.Max.X; x++ {
 			v := img.GrayAt(x, y).Y
+
+			// TUNING : 画像が真っ白になってしまうときは128→190とか200とかに変更
 			if v > 128 {
 				binary.SetGray(x, y, color.Gray{Y: 255})
 			} else {

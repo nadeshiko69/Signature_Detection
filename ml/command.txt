@@ -6,3 +6,7 @@ CPUの場合
 docker run -it -v ${PWD}:/app clip-app /bin/bash
 GPUの場合
 docker run --gpus all -it -v ${PWD}:/app clip-app /bin/bash
+
+
+go mod init test
+go get gocv.io/x/gocv
