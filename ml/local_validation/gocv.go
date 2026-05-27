@@ -14,6 +14,14 @@ import (
 	"strings"
 )
 
+// パラメータ
+const (
+	THRESHOLD   = 128 // 白過ぎたら値を上げる
+	NAME        = "yumemaru"
+	OUTPUT_PATH = "local_validation/signature_sample/" + NAME + "/processed.jpg"
+	// INPUT_PATH = "local_validation/signature_sample/" + NAME + ".jpg"
+)
+
 // 画像を読み込む
 func loadImage(path string) (image.Image, error) {
 	f, err := os.Open(path)
@@ -46,7 +54,7 @@ func binarizeImage(img *image.Gray) *image.Gray {
 			v := img.GrayAt(x, y).Y
 
 			// TUNING : 画像が真っ白になってしまうときは128→190とか200とかに変更
-			if v > 128 {
+			if v > THRESHOLD {
 				binary.SetGray(x, y, color.Gray{Y: 255})
 			} else {
 				binary.SetGray(x, y, color.Gray{Y: 0})
@@ -140,7 +148,7 @@ func main() {
 	trimmed := trimMargins(binary)
 	resized := resizeImage(trimmed, 224, 224)
 
-	if err := saveImage("processed_signature.jpg", resized); err != nil {
+	if err := saveImage(OUTPUT_PATH, resized); err != nil {
 		fmt.Printf("保存エラー: %v\n", err)
 	}
 }
