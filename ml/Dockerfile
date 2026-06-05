@@ -30,8 +30,14 @@ RUN pip install --no-cache-dir \
     polars \
     faiss-gpu
 
-# CLIP
-RUN pip install git+https://github.com/openai/CLIP.git
+# # CLIP
+# RUN pip install git+https://github.com/openai/CLIP.git
+
+# Triplet Loss
+RUN pip install torch \
+    torchvision \
+    torchaudio \
+    --index-url https://download.pytorch.org/whl/cu121
 
 # Golang
 RUN apt-get update && apt-get install -y \
