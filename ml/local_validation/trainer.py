@@ -18,6 +18,8 @@ class Trainer:
 
         for epoch in range(epochs):
             total_loss = 0
+            total_acc = 0
+            margin = 1.0
 
             for anchor, positive, negative in self.dataloader:
                 anchor = anchor.to(self.device)
@@ -29,7 +31,10 @@ class Trainer:
                 negative_embed = self.model(negative)
 
                 loss = self.loss_fn.calculate_loss(
-                    anchor_embed, positive_embed, negative_embed, margin=1.0
+                    anchor_embed, positive_embed, negative_embed, margin=margin
+                )
+                acc = self.loss_fn.calculate_accuracy(
+                    anchor_embed, positive_embed, negative_embed, margin=margin
                 )
 
                 self.optimizer.zero_grad()
@@ -37,5 +42,8 @@ class Trainer:
                 self.optimizer.step()
 
                 total_loss += loss.item()
+                total_acc += acc.item()
 
-            print(f"Epoch {epoch}, Loss: {total_loss}")
+            avg_loss = total_loss / len(self.dataloader)
+            avg_acc = total_acc / len(self.dataloader)
+            print(f"Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.4f}, Triplet Acc: {avg_acc:.4f}")

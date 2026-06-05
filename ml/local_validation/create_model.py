@@ -21,7 +21,7 @@ def create_model():
         trn = Trainer(model, data_loader, calc_loss, opt, device="cuda")
     else:
         trn = Trainer(model, data_loader, calc_loss, opt, device="cpu")
-    trn.train()
+    trn.train(epochs=30)
 
     trn.model.save_model("model.pth")
     
