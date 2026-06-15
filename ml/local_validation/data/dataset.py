@@ -17,6 +17,33 @@ def create_dataset(dir_path:str):
             dataset_labels.append(label)
     return dataset_images, dataset_labels
 
+def split_by_person(image_paths, labels, val_ratio=0.2, seed=42):
+    random.seed(seed)
+    persons = list(set(labels))
+    n_persons = len(persons)
+    if n_persons < 2:
+        raise ValueError("train/val 分割には最低2人以上のデータが必要です")
+
+    random.shuffle(persons)
+    n_val = max(1, int(n_persons * val_ratio))
+    if n_persons >= 3:
+        n_val = max(2, n_val)  # val で negative を作るため最低2人
+    n_val = min(n_val, n_persons - 1)  # train が空にならないよう調整
+    val_persons = set(persons[:n_val])
+
+    train_paths, train_labels = [], []
+    val_paths, val_labels = [], []
+
+    for path, label in zip(image_paths, labels):
+        if label in val_persons:
+            val_paths.append(path)
+            val_labels.append(label)
+        else:
+            train_paths.append(path)
+            train_labels.append(label)
+
+    return train_paths, train_labels, val_paths, val_labels
+
 class Dataset:
     def __init__(self, image_paths, labels):
         self.image_paths = image_paths

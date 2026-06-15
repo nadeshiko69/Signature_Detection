@@ -2,25 +2,32 @@
 from trainer import Trainer
 from triplet_loss import TripletLoss
 from model import Model
-from data.dataset import Dataset, create_dataset
+from data.dataset import Dataset, create_dataset, split_by_person
 from data.data_loader import DataLoaderFactory
 from torch import optim, cuda
 
 def create_model():
     model = Model()
     image_path, labels = create_dataset("./signature_sample")
-    dataset = Dataset(image_path, labels)
-    data_loader = DataLoaderFactory().create_dataloader(dataset)
+    train_paths, train_labels, val_paths, val_labels = split_by_person(image_path, labels)
+
+    print(f"train 人物数: {len(set(train_labels))}, 画像数: {len(train_paths)}")
+    print(f"val   人物数: {len(set(val_labels))}, 画像数: {len(val_paths)}")
+    print(f"重複人物: {set(train_labels) & set(val_labels)}")
+
+    train_dataset = Dataset(train_paths, train_labels)
+    val_dataset = Dataset(val_paths, val_labels)
+    train_loader = DataLoaderFactory().create_dataloader(train_dataset)
+    val_loader = DataLoaderFactory(shuffle=False).create_dataloader(val_dataset)  # Phase 1-2 で使用
+
     calc_loss = TripletLoss()
     if list(model.parameters()):
         opt = optim.Adam(model.parameters(), lr=1e-4)
     else:
         opt = None
 
-    if cuda.is_available():
-        trn = Trainer(model, data_loader, calc_loss, opt, device="cuda")
-    else:
-        trn = Trainer(model, data_loader, calc_loss, opt, device="cpu")
+    device = "cuda" if cuda.is_available() else "cpu"
+    trn = Trainer(model, train_loader, calc_loss, opt, device=device)
     trn.train(epochs=30)
 
     trn.model.save_model("model.pth")

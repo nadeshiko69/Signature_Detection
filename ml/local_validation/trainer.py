@@ -19,7 +19,7 @@ class Trainer:
         for epoch in range(epochs):
             total_loss = 0
             total_acc = 0
-            margin = 1.0
+            margin = 0.5
 
             for anchor, positive, negative in self.dataloader:
                 anchor = anchor.to(self.device)
