@@ -16,9 +16,9 @@ def create_model():
     print(f"重複人物: {set(train_labels) & set(val_labels)}")
 
     train_dataset = Dataset(train_paths, train_labels)
-    val_dataset = Dataset(val_paths, val_labels)
+    val_dataset = Dataset(val_paths, val_labels, seed=42)
     train_loader = DataLoaderFactory().create_dataloader(train_dataset)
-    val_loader = DataLoaderFactory(shuffle=False).create_dataloader(val_dataset)  # Phase 1-2 で使用
+    val_loader = DataLoaderFactory(shuffle=False).create_dataloader(val_dataset)
 
     calc_loss = TripletLoss()
     if list(model.parameters()):
@@ -27,7 +27,9 @@ def create_model():
         opt = None
 
     device = "cuda" if cuda.is_available() else "cpu"
-    trn = Trainer(model, train_loader, calc_loss, opt, device=device)
+    trn = Trainer(
+        model, train_loader, calc_loss, opt, device=device, val_dataloader=val_loader
+    )
     trn.train(epochs=30)
 
     trn.model.save_model("model.pth")

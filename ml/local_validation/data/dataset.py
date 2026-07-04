@@ -45,21 +45,24 @@ def split_by_person(image_paths, labels, val_ratio=0.2, seed=42):
     return train_paths, train_labels, val_paths, val_labels
 
 class Dataset:
-    def __init__(self, image_paths, labels):
+    def __init__(self, image_paths, labels, seed=None):
         self.image_paths = image_paths
         self.labels = labels
+        self.seed = seed
 
     def __len__(self):
         return len(self.image_paths)
 
     def __getitem__(self, index):
+        rng = random.Random(self.seed + index) if self.seed is not None else random
+
         anchor = self.calculate_tensor(self.image_paths[index])
 
         # Positive, Negative選択
         pos_person = self.labels[index]
-        neg_person = random.choice(list(set(self.labels) - {pos_person})) # Positive以外からランダム
-        pos_index = random.choice([i for i, label in enumerate(self.labels) if label == pos_person and i != index])
-        neg_index = random.choice([i for i, label in enumerate(self.labels) if label == neg_person])
+        neg_person = rng.choice(list(set(self.labels) - {pos_person})) # Positive以外からランダム
+        pos_index = rng.choice([i for i, label in enumerate(self.labels) if label == pos_person and i != index])
+        neg_index = rng.choice([i for i, label in enumerate(self.labels) if label == neg_person])
 
         positive = self.calculate_tensor(self.image_paths[pos_index])
         negative = self.calculate_tensor(self.image_paths[neg_index])
