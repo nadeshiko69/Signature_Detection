@@ -1,5 +1,7 @@
 import torch
 
+from evaluate import build_val_pairs, pair_accuracy
+
 
 class Trainer:
     def __init__(
@@ -10,10 +12,21 @@ class Trainer:
         optimizer,
         device,
         val_dataloader=None,
+        val_paths=None,
+        val_labels=None,
+        pair_threshold=0.7,
     ):
         self.model = model.to(device)
         self.dataloader = dataloader
         self.val_dataloader = val_dataloader
+        self.val_paths = val_paths
+        self.val_labels = val_labels
+        self.pair_threshold = pair_threshold
+        self.val_pairs = (
+            build_val_pairs(val_labels)
+            if val_paths is not None and val_labels is not None
+            else None
+        )
         self.loss_fn = loss_fn
         self.optimizer = optimizer
         self.device = device
@@ -60,6 +73,15 @@ class Trainer:
     def validate(self, margin=0.5):
         return self._run_epoch(self.val_dataloader, margin, train=False)
 
+    def evaluate_pair_accuracy(self):
+        return pair_accuracy(
+            self.model,
+            self.val_paths,
+            self.val_pairs,
+            self.pair_threshold,
+            self.device,
+        )
+
     def train(self, epochs=10):
         margin = 0.5
 
@@ -70,10 +92,12 @@ class Trainer:
 
             if self.val_dataloader is not None:
                 val_loss, val_acc = self.validate(margin=margin)
+                val_pair_acc = self.evaluate_pair_accuracy()
                 print(
                     f"Epoch {epoch+1}/{epochs}, "
                     f"Train Loss: {train_loss:.4f}, Train Acc: {train_acc:.4f}, "
-                    f"Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}"
+                    f"Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}, "
+                    f"Val Pair Acc: {val_pair_acc:.4f}"
                 )
             else:
                 print(

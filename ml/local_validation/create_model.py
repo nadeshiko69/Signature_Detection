@@ -28,7 +28,15 @@ def create_model():
 
     device = "cuda" if cuda.is_available() else "cpu"
     trn = Trainer(
-        model, train_loader, calc_loss, opt, device=device, val_dataloader=val_loader
+        model,
+        train_loader,
+        calc_loss,
+        opt,
+        device=device,
+        val_dataloader=val_loader,
+        val_paths=val_paths,
+        val_labels=val_labels,
+        pair_threshold=0.7,
     )
     trn.train(epochs=30)
 
