@@ -73,5 +73,6 @@ class Dataset:
 
     def calculate_tensor(self, image_path):
         image = Image.open(image_path).convert('L').resize(IMAGE_SIZE)
-        tensor = from_numpy(np.array(image, dtype=np.float32))
+        arr = np.array(image, dtype=np.float32) / 255.0
+        tensor = from_numpy(arr)
         return tensor.unsqueeze(0) # (1, H, W)
