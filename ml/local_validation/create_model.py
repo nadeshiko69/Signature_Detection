@@ -39,8 +39,6 @@ def create_model():
         pair_threshold=0.7,
     )
     trn.train(epochs=30)
-
-    trn.model.save_model("model.pth")
     
 if __name__ == "__main__":
     create_model()

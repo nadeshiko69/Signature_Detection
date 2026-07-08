@@ -15,6 +15,7 @@ class Trainer:
         val_paths=None,
         val_labels=None,
         pair_threshold=0.7,
+        model_save_path="model_best.pth",
     ):
         self.model = model.to(device)
         self.dataloader = dataloader
@@ -22,6 +23,7 @@ class Trainer:
         self.val_paths = val_paths
         self.val_labels = val_labels
         self.pair_threshold = pair_threshold
+        self.model_save_path = model_save_path
         self.val_pairs = (
             build_val_pairs(val_labels)
             if val_paths is not None and val_labels is not None
@@ -30,6 +32,8 @@ class Trainer:
         self.loss_fn = loss_fn
         self.optimizer = optimizer
         self.device = device
+        self.best_val_pair_acc = -1.0
+        self.best_epoch = 0
 
     def _run_epoch(self, dataloader, margin, train=True):
         if train:
@@ -99,8 +103,28 @@ class Trainer:
                     f"Val Loss: {val_loss:.4f}, Val Acc: {val_acc:.4f}, "
                     f"Val Pair Acc: {val_pair_acc:.4f}"
                 )
+
+                if (
+                    self.model_save_path is not None
+                    and val_pair_acc > self.best_val_pair_acc
+                ):
+                    self.best_val_pair_acc = val_pair_acc
+                    self.best_epoch = epoch + 1
+                    self.model.save_model(self.model_save_path)
+                    print(
+                        f"  -> Best model saved: {self.model_save_path} "
+                        f"(epoch {self.best_epoch}, Val Pair Acc: {val_pair_acc:.4f})"
+                    )
             else:
                 print(
                     f"Epoch {epoch+1}/{epochs}, "
                     f"Loss: {train_loss:.4f}, Triplet Acc: {train_acc:.4f}"
                 )
+
+        if self.model_save_path is not None and self.best_epoch > 0:
+            self.model.load_model(self.model_save_path)
+            print(
+                f"\nBest epoch: {self.best_epoch}, "
+                f"Val Pair Acc: {self.best_val_pair_acc:.4f} "
+                f"-> loaded {self.model_save_path}"
+            )
