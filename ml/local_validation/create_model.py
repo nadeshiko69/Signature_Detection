@@ -15,8 +15,8 @@ def create_model():
     print(f"val   人物数: {len(set(val_labels))}, 画像数: {len(val_paths)}")
     print(f"重複人物: {set(train_labels) & set(val_labels)}")
 
-    train_dataset = Dataset(train_paths, train_labels)
-    val_dataset = Dataset(val_paths, val_labels, seed=42)
+    train_dataset = Dataset(train_paths, train_labels, augment=False)
+    val_dataset = Dataset(val_paths, val_labels, seed=42, augment=False)
     train_loader = DataLoaderFactory().create_dataloader(train_dataset)
     val_loader = DataLoaderFactory(shuffle=False).create_dataloader(val_dataset)
 
