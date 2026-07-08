@@ -42,3 +42,12 @@ def create_model():
     
 if __name__ == "__main__":
     create_model()
+
+
+'''
+Val Pair Acc（ペア照合精度）            高いほど良い
+Train vs Val の差（過学習）             差が大きいほど過学習
+Val Loss（検証損失）                    下がっているか、後半で上がっていないか
+Train Acc（Val Triplet Acc）           参考程度（高すぎ＋Val 低い＝要注意）
+Val Acc（Val Triplet Acc）             参考程度（厳しすぎて低く出やすい）
+'''
