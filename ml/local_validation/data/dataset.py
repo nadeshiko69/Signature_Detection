@@ -4,6 +4,8 @@ from PIL import Image
 import os
 import random
 
+IMAGE_SIZE = (224, 224)
+
 def create_dataset(dir_path:str):
     dataset_images = []
     dataset_labels = []
@@ -70,6 +72,6 @@ class Dataset:
 
 
     def calculate_tensor(self, image_path):
-        image = np.array(Image.open(image_path).convert('L')) # (H, W) ※カラー想定ならconvert('RGB')
-        tensor = from_numpy(image).float() # (1, H, W)
+        image = Image.open(image_path).convert('L').resize(IMAGE_SIZE)
+        tensor = from_numpy(np.array(image, dtype=np.float32))
         return tensor.unsqueeze(0) # (1, H, W)
