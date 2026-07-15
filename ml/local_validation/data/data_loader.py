@@ -16,6 +16,6 @@ class DataLoaderFactory:
             dataset, 
             batch_size=self.batch_size, 
             shuffle=self.shuffle, 
-            num_workers=4, 
+            num_workers=0, #4, 
             pin_memory=cuda.is_available() # GPUならTrue
         )

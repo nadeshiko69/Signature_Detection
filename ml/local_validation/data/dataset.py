@@ -25,7 +25,7 @@ def create_dataset(dir_path:str):
             dataset_labels.append(label)
     return dataset_images, dataset_labels
 
-def split_by_person(image_paths, labels, val_ratio=0.2, seed=42):
+def split_by_person(image_paths, labels, val_ratio=0.3, seed=42):
     random.seed(seed)
     persons = list(set(labels))
     n_persons = len(persons)
